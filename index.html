@@ -132,7 +132,6 @@
     <button id="btnFp" class="chip" type="button">جوّه البيت</button>
     <button id="btnView" class="chip" type="button" style="display:none">من ورا</button>
     <button id="btnLabels" class="chip" type="button" aria-pressed="true">الأسماء</button>
-    <button id="btnEdit" class="chip" type="button" aria-pressed="false">تعديل</button>
   </div>
 </div>
 
@@ -376,6 +375,20 @@ TEX.tileOut = cvs(512,512,function(g,w,h){
     g.fillRect(i*s+2,j*s+2,s-4,s-4);
   }
 });
+TEX.wallTile = cvs(512,512,function(g,w,h){
+  g.fillStyle='#d5d5d0'; g.fillRect(0,0,w,h);
+  var n=6, s=w/n;
+  for(var i=0;i<n;i++) for(var j=0;j<n;j++){
+    var t=rnd(0,1);
+    g.fillStyle = t<0.33?'#ffffff': (t<0.66?'#fcfcfb':'#f8f8f6');
+    g.fillRect(i*s+2,j*s+2,s-4,s-4);
+    g.fillStyle='rgba(0,0,0,.05)';
+    g.fillRect(i*s+2,j*s+s-5,s-4,3);
+    g.fillRect(i*s+s-5,j*s+2,3,s-4);
+    g.fillStyle='rgba(255,255,255,.6)';
+    g.fillRect(i*s+2,j*s+2,s-4,2);
+  }
+});
 TEX.rug = cvs(256,256,function(g,w,h){
   g.fillStyle='#ddcdb6'; g.fillRect(0,0,w,h);
   g.strokeStyle='rgba(160,130,100,.28)'; g.lineWidth=3;
@@ -404,6 +417,7 @@ var M = {
   parquet: new THREE.MeshStandardMaterial({map:TEX.parquet, roughness:0.72}),
   tile:    new THREE.MeshStandardMaterial({map:TEX.tile, roughness:0.42}),
   tileOut: new THREE.MeshStandardMaterial({map:TEX.tileOut, roughness:0.8}),
+  wallTile:new THREE.MeshStandardMaterial({map:TEX.wallTile, roughness:0.45}),
   wood:    std(0xa9754a,0.7),
   woodDk:  std(0x7f5637,0.72),
   woodLt:  std(0xc79a6b,0.75),
@@ -467,7 +481,7 @@ function floorMat(kind,w,d){
   mat.map.repeat.set(Math.max(1,w/scale), Math.max(1,d/scale));
   return mat;
 }
-var FLOORKIND = {stairs:'parquet',living:'parquet',bath:'tile',laundry:'tile',hall:'tile',bed2:'parquet',kitchen:'tile',bed1:'parquet',bed3:'parquet',bal1:'tileOut',bal2:'tileOut'};
+var FLOORKIND = {stairs:'tile',living:'tile',bath:'tile',laundry:'tile',hall:'tile',bed2:'tile',kitchen:'tile',bed1:'tile',bed3:'tile',bal1:'tile',bal2:'tile'};
 for(var ri=0; ri<ROOMS.length; ri++){
   var R=ROOMS[ri];
   for(var k=0;k<R.rects.length;k++){
@@ -573,6 +587,49 @@ function buildWall(W){
   if(cur<a1) solidSpan(horiz,fixed,cur,a1,W.t,mat);
 }
 for(var wi=0;wi<WALLS.length;wi++) buildWall(WALLS[wi]);
+
+// ---------- white wall tiles (bath, kitchen, laundry, balconies) ----------
+var TILED_ROOMS = {bath:1, kitchen:1, laundry:1, bal1:1, bal2:1};
+var TILEDRECTS = [];
+for(var tri=0; tri<ROOMS.length; tri++){
+  if(TILED_ROOMS[ROOMS[tri].id]){ for(var trk=0; trk<ROOMS[tri].rects.length; trk++) TILEDRECTS.push(ROOMS[tri].rects[trk]); }
+}
+function cladWalls(){
+  var U=1.2;
+  function inTiled(x,z){
+    for(var i=0;i<TILEDRECTS.length;i++){ var r=TILEDRECTS[i];
+      if(x>r[0]+0.001 && x<r[2]-0.001 && z>r[1]+0.001 && z<r[3]-0.001) return true; }
+    return false;
+  }
+  function tileMat(u0,y0,lenU,hh){
+    var mt=M.wallTile.clone();
+    mt.map=TEX.wallTile.clone(); mt.map.needsUpdate=true;
+    mt.map.repeat.set(Math.max(0.05,lenU/U), Math.max(0.05,hh/U));
+    mt.map.offset.set(((u0/U)%1+1)%1, ((y0/U)%1+1)%1);
+    return mt;
+  }
+  for(var i=0;i<WALLMESHES.length;i++){
+    var m=WALLMESHES[i], wr=m.userData.wr; if(!wr) continue;
+    var x0=wr[0], z0=wr[1], x1=wr[2], z1=wr[3];
+    var horiz=(x1-x0)>=(z1-z0);
+    var gp=m.geometry.parameters; if(!gp) continue;
+    var hh=gp.height, y0=m.position.y-hh/2;
+    var cx=(x0+x1)/2, cz=(z0+z1)/2, base=m.material, mats=null;
+    if(horiz){
+      var tz=inTiled(cx,z1+0.06), nz=inTiled(cx,z0-0.06);
+      if(tz||nz){ mats=[base,base,base,base,base,base];
+        if(tz) mats[4]=tileMat(x0,y0,x1-x0,hh);
+        if(nz) mats[5]=tileMat(x0,y0,x1-x0,hh); }
+    } else {
+      var tx=inTiled(x1+0.06,cz), nx=inTiled(x0-0.06,cz);
+      if(tx||nx){ mats=[base,base,base,base,base,base];
+        if(tx) mats[0]=tileMat(z0,y0,z1-z0,hh);
+        if(nx) mats[1]=tileMat(z0,y0,z1-z0,hh); }
+    }
+    if(mats) m.material=mats;
+  }
+}
+cladWalls();
 
 // ---------- windows ----------
 function windowAt(horiz,fixed,f,e,t,sill,head){
