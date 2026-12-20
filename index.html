@@ -50,14 +50,22 @@
     font-size:13px;box-shadow:0 6px 22px rgba(80,60,40,.08);opacity:0;transition:opacity .25s;pointer-events:none}
   body.fp .roomtag{opacity:1}
 
-  .pad{position:fixed;bottom:max(22px,env(safe-area-inset-bottom));right:18px;z-index:9;display:none;
-    grid-template-columns:repeat(3,52px);grid-template-rows:repeat(3,52px);gap:6px}
+  .pad{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));right:16px;z-index:9;display:none;
+    grid-template-columns:repeat(3,68px);grid-template-rows:repeat(3,60px);gap:7px;direction:ltr}
   body.fp .pad{display:grid}
-  .pad button{appearance:none;border:1px solid var(--line);background:var(--card);backdrop-filter:blur(10px);
-    border-radius:16px;color:var(--ink);font-size:16px;cursor:pointer;box-shadow:0 6px 18px rgba(80,60,40,.1);
-    display:flex;align-items:center;justify-content:center;padding:0}
+  .pad button{appearance:none;border:1px solid var(--line);background:rgba(255,252,247,.94);backdrop-filter:blur(10px);
+    border-radius:15px;color:var(--ink);cursor:pointer;box-shadow:0 6px 18px rgba(80,60,40,.14);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;
+    -webkit-user-select:none;user-select:none;touch-action:none}
+  .pad button b{font-size:19px;line-height:1;font-weight:700}
+  .pad button i{font-size:10.5px;font-style:normal;line-height:1;color:var(--ink-2)}
   .pad button:active{background:var(--ink);color:#fbf6ee}
-  .pad .up{grid-area:1/2} .pad .left{grid-area:2/3} .pad .right{grid-area:2/1} .pad .down{grid-area:3/2}
+  .pad button:active i{color:#e9e0d2}
+  .pad .up{grid-area:1/2} .pad .left{grid-area:2/1} .pad .right{grid-area:2/3} .pad .down{grid-area:3/2}
+  @media (max-width:430px){
+    .pad{grid-template-columns:repeat(3,60px);grid-template-rows:repeat(3,54px);gap:6px}
+    .pad button b{font-size:17px} .pad button i{font-size:9.5px}
+  }
 
   .hint{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
     z-index:8;font-size:11.5px;color:var(--ink-2);background:rgba(255,252,247,.7);border:1px solid var(--line);
@@ -122,6 +130,7 @@
   <div class="tools">
     <button id="btnIso" class="chip active" type="button">من فوق</button>
     <button id="btnFp" class="chip" type="button">جوّه البيت</button>
+    <button id="btnView" class="chip" type="button" style="display:none">من ورا</button>
     <button id="btnLabels" class="chip" type="button" aria-pressed="true">الأسماء</button>
     <button id="btnEdit" class="chip" type="button" aria-pressed="false">تعديل</button>
   </div>
@@ -130,10 +139,10 @@
 <div id="roomtag" class="roomtag">الريسبشن</div>
 
 <div id="pad" class="pad">
-  <button class="up" data-move="f" type="button" aria-label="لقدام">▲</button>
-  <button class="left" data-move="l" type="button" aria-label="شمال">◀</button>
-  <button class="right" data-move="r" type="button" aria-label="يمين">▶</button>
-  <button class="down" data-move="b" type="button" aria-label="لورا">▼</button>
+  <button class="up" data-move="f" type="button" aria-label="لقدام"><b>▲</b><i>قدام</i></button>
+  <button class="left" data-move="l" type="button" aria-label="شمال"><b>◀</b><i>شمال</i></button>
+  <button class="right" data-move="r" type="button" aria-label="يمين"><b>▶</b><i>يمين</i></button>
+  <button class="down" data-move="b" type="button" aria-label="لورا"><b>▼</b><i>ورا</i></button>
 </div>
 
 <div id="editbar" class="editbar">
@@ -262,7 +271,7 @@ var ROOMS = [
   {id:'living',  name:'الريسبشن',     area:'37.1', rects:[[X.spine,0,X.e,Z.r1],[X.spine,Z.r1,X.mid,Z.mid]], lp:[8.55,1.35]},
   {id:'bath',    name:'الحمام',       area:'7.5',  rects:[[0,Z.r1,X.spine,Z.bath]], lp:[2.0,3.95]},
   {id:'laundry', name:'غرفة الغسيل',  area:'6.6',  rects:[[0,Z.bath,X.lau,Z.mid]], lp:[1.55,5.95]},
-  {id:'hall',    name:'الطرقة',       area:'2.0',  rects:[[X.lau,Z.bath,X.spine,Z.mid]], lp:[4.0,5.9]},
+  {id:'hall',    name:'الطرقة',       area:'2.0',  rects:[[X.lau,Z.bath,X.spine,Z.mid]], lp:[4.0,5.9], noLabel:1},
   {id:'bed2',    name:'غرفة نوم 2',   area:'15.2', rects:[[X.mid,Z.r1,X.e,Z.bd2],[X.lob,Z.bd2,X.e,Z.mid]], lp:[10.5,4.15]},
   {id:'kitchen', name:'المطبخ',       area:'18.6', rects:[[0,Z.mid,X.spine,Z.bal]], lp:[2.2,9.15]},
   {id:'bed1',    name:'غرفة نوم 1',   area:'16.5', rects:[[X.spine,Z.mid,X.mid,Z.s]], lp:[6.2,9.7]},
@@ -348,22 +357,22 @@ TEX.parquet = cvs(512,512,function(g,w,h){
   }
 });
 TEX.tile = cvs(512,512,function(g,w,h){
-  g.fillStyle='#b8ab97'; g.fillRect(0,0,w,h);
+  g.fillStyle='#dededb'; g.fillRect(0,0,w,h);
   var n=4, s=w/n;
   for(var i=0;i<n;i++) for(var j=0;j<n;j++){
     var t=rnd(0,1);
-    g.fillStyle = t<0.33?'#e0d6c5': (t<0.66?'#d9cdba':'#e6ddcd');
+    g.fillStyle = t<0.33?'#ffffff': (t<0.66?'#fdfdfc':'#fafaf8');
     g.fillRect(i*s+2,j*s+2,s-4,s-4);
-    g.fillStyle='rgba(255,255,255,.35)';
+    g.fillStyle='rgba(255,255,255,.55)';
     g.fillRect(i*s+3,j*s+3,s-6,2);
   }
 });
 TEX.tileOut = cvs(512,512,function(g,w,h){
-  g.fillStyle='#a89680'; g.fillRect(0,0,w,h);
+  g.fillStyle='#dcdcd9'; g.fillRect(0,0,w,h);
   var n=5, s=w/n;
   for(var i=0;i<n;i++) for(var j=0;j<n;j++){
     var t=rnd(0,1);
-    g.fillStyle = t<0.4?'#cdbda4': (t<0.75?'#c6b69c':'#d2c3ab');
+    g.fillStyle = t<0.4?'#ffffff': (t<0.75?'#fcfcfa':'#f8f8f5');
     g.fillRect(i*s+2,j*s+2,s-4,s-4);
   }
 });
@@ -393,7 +402,7 @@ var M = {
   base:    std(0xc9b49a,0.95),
   ground:  new THREE.MeshStandardMaterial({map:TEX.ground, roughness:1}),
   parquet: new THREE.MeshStandardMaterial({map:TEX.parquet, roughness:0.72}),
-  tile:    new THREE.MeshStandardMaterial({map:TEX.tile, roughness:0.55}),
+  tile:    new THREE.MeshStandardMaterial({map:TEX.tile, roughness:0.42}),
   tileOut: new THREE.MeshStandardMaterial({map:TEX.tileOut, roughness:0.8}),
   wood:    std(0xa9754a,0.7),
   woodDk:  std(0x7f5637,0.72),
@@ -417,6 +426,7 @@ var M = {
 var house = new THREE.Group();
 scene.add(house);
 var collid = [];   // [x1,z1,x2,z2] axis-aligned solid boxes for walking
+var WALLMESHES = [];   // wall panels, faded when they stand between the camera and the person
 
 function bx(w,h,d,mat,x,y,z,ry){
   var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat);
@@ -468,6 +478,7 @@ for(var ri=0; ri<ROOMS.length; ri++){
 
 // ---------- ceilings (shown only indoors) ----------
 var ceilings = new THREE.Group();
+var ROOFRECTS = [];   // walkable roof = the ceiling slabs (everything except the stair void)
 ceilings.visible = false;
 house.add(ceilings);
 var CEIL_MAT = std(0xf6f0e6,0.95); CEIL_MAT.side = THREE.DoubleSide;
@@ -475,7 +486,7 @@ var LIGHT_MAT = new THREE.MeshStandardMaterial({color:0xfff6e6, emissive:0xffdca
 var CEILLIGHTS = [[3.90,1.40],[6.4,1.5],[10.2,1.5],[6.4,4.9],[10.6,5.0],[2.2,4.0],[1.7,5.9],[2.3,8.9],[6.3,9.4],[9.7,9.0]];
 for(var ci=0; ci<ROOMS.length; ci++){
   var CR=ROOMS[ci];
-  if(CR.id==='bal1'||CR.id==='bal2') continue;
+  // balconies are covered too: same slab as the roof
   for(var ck=0; ck<CR.rects.length; ck++){
     var cq=CR.rects[ck], pieces=[cq];
     if(CR.id==='stairs'){
@@ -485,12 +496,24 @@ for(var ci=0; ci<ROOMS.length; ci++){
     for(var pk=0; pk<pieces.length; pk++){
       var pq=pieces[pk], cw=pq[2]-pq[0], cd=pq[3]-pq[1];
       if(cw<=0.01||cd<=0.01) continue;
+      ROOFRECTS.push([pq[0],pq[1],pq[2],pq[3]]);
       var cp=new THREE.Mesh(new THREE.PlaneGeometry(cw,cd), CEIL_MAT);
       cp.rotation.x=Math.PI/2;
       cp.position.set((pq[0]+pq[2])/2, 2.795, (pq[1]+pq[3])/2);
       ceilings.add(cp);
     }
   }
+}
+// the lobby corner between bedroom 2 and the hall had no slab at all: close it
+var CEIL_FILL=[[X.mid,Z.bd2,X.lob,Z.mid]];
+for(var cfi=0; cfi<CEIL_FILL.length; cfi++){
+  var fq=CEIL_FILL[cfi], fw2=fq[2]-fq[0], fd2=fq[3]-fq[1];
+  if(fw2<=0.01||fd2<=0.01) continue;
+  ROOFRECTS.push([fq[0],fq[1],fq[2],fq[3]]);
+  var fp2=new THREE.Mesh(new THREE.PlaneGeometry(fw2,fd2), CEIL_MAT);
+  fp2.rotation.x=Math.PI/2;
+  fp2.position.set((fq[0]+fq[2])/2, 2.795, (fq[1]+fq[3])/2);
+  ceilings.add(fp2);
 }
 for(var cli=0; cli<CEILLIGHTS.length; cli++){
   var cd2=new THREE.Mesh(new THREE.CylinderGeometry(0.17,0.17,0.03,18), LIGHT_MAT);
@@ -501,8 +524,11 @@ for(var cli=0; cli<CEILLIGHTS.length; cli++){
 // ---------- walls ----------
 function solidSpan(horiz, fixed, s, e, t, mat){
   var len=e-s; if(len<=0.002) return;
-  if(horiz) house.add(bx(len,H,t,mat,(s+e)/2,H/2,fixed));
-  else house.add(bx(t,H,len,mat,fixed,H/2,(s+e)/2));
+  var wm=mat.clone();
+  var wmesh = horiz? bx(len,H,t,wm,(s+e)/2,H/2,fixed) : bx(t,H,len,wm,fixed,H/2,(s+e)/2);
+  wmesh.userData.wr = horiz? [s,fixed-t/2,e,fixed+t/2] : [fixed-t/2,s,fixed+t/2,e];
+  WALLMESHES.push(wmesh);
+  house.add(wmesh);
   var capT=t+0.016;
   if(horiz) house.add(bx(len,0.04,capT,M.trim,(s+e)/2,H+0.02,fixed));
   else house.add(bx(capT,0.04,len,M.trim,fixed,H+0.02,(s+e)/2));
@@ -518,8 +544,11 @@ function solidSpan(horiz, fixed, s, e, t, mat){
 }
 function partSpan(horiz, fixed, s, e, t, y0, y1, mat){
   var len=e-s; if(len<=0.002||y1-y0<=0.002) return;
-  if(horiz) house.add(bx(len,y1-y0,t,mat,(s+e)/2,(y0+y1)/2,fixed));
-  else house.add(bx(t,y1-y0,len,mat,fixed,(y0+y1)/2,(s+e)/2));
+  var wm=mat.clone();
+  var wmesh = horiz? bx(len,y1-y0,t,wm,(s+e)/2,(y0+y1)/2,fixed) : bx(t,y1-y0,len,wm,fixed,(y0+y1)/2,(s+e)/2);
+  wmesh.userData.wr = horiz? [s,fixed-t/2,e,fixed+t/2] : [fixed-t/2,s,fixed+t/2,e];
+  WALLMESHES.push(wmesh);
+  house.add(wmesh);
 }
 
 function buildWall(W){
@@ -584,6 +613,7 @@ function doorwayAt(horiz,fixed,f,e,t,head){
 }
 for(var di=0; di<DOORS.length; di++){
   var D=DOORS[di];
+  if(D.hide) continue;
   var g=new THREE.Group();
   g.position.set(D.h[0],0,D.h[1]);
   g.rotation.y = D.a1;
@@ -992,6 +1022,13 @@ railing(0,Z.bal,0,Z.s);
 railing(0,Z.s,X.spine,Z.s);
 railing(X.mid,Z.s,X.e,Z.s);
 railing(X.e,BAL_E_N,X.e,Z.s);
+// slim columns under the new balcony slabs, at the free outer corner of each balcony
+var BAL_COLS=[[0.18,11.68],[12.22,11.68]];
+for(var bci=0;bci<BAL_COLS.length;bci++){
+  var bcx=BAL_COLS[bci][0], bcz=BAL_COLS[bci][1];
+  house.add(bx(0.16,2.795,0.16,M.trim,bcx,1.3975,bcz));
+  collid.push([bcx-0.08,bcz-0.08,bcx+0.08,bcz+0.08]);
+}
 
 stairs();
 
@@ -1070,7 +1107,6 @@ var LAYOUT = [
   {t:'chair', a:[], x:6.5, z:5.1, r:3.1416},
   {t:'plant', a:[0.55], x:4.25, z:9.7, r:0},
   {t:'basket', a:[], x:2.95, z:6.45, r:0},
-  {t:'table', a:[0.95,0.3,0.78], x:3.66, z:5.3, r:1.5708},
   {t:'plant', a:[0.85], x:4.38, z:6.55, r:0},
   {t:'bed', a:[1.6,2], x:6.85, z:10.4, r:4.7124},
   {t:'nightstand', a:[], x:7.7, z:9.3, r:0},
@@ -1143,6 +1179,7 @@ var labelsEl = document.getElementById('labels');
 var LBL = [];
 for(var li=0; li<ROOMS.length; li++){
   var RR=ROOMS[li];
+  if(RR.noLabel) continue;
   var el=document.createElement('div');
   el.className='tag'+(RR.rects[0][2]-RR.rects[0][0]<1.6?' small':'');
   el.innerHTML='<b style="font-weight:600">'+RR.name+'</b><i style="unicode-bidi:isolate;direction:ltr">'+RR.area+' م²</i>';
@@ -1156,7 +1193,9 @@ var mode='iso';
 var iso={az:0.62, el:0.90, dist:24.0};
 var ASPECT=window.innerWidth/window.innerHeight;
 if(ASPECT<0.85 && !VIDEO){ camera.fov=62; camera.updateProjectionMatrix(); iso.dist=33; iso.el=1.02; iso.az=0.70; }
-var fp={x:7.10, z:2.05, yaw:0.35, pitch:-0.03};
+var fp={x:7.10, z:2.05, y:0, yaw:0.35, pitch:-0.03};
+var fpMoving=false;
+var moveVec={x:0,z:0};
 var camPos=new THREE.Vector3(), camLook=new THREE.Vector3(), first=true;
 var labelsOn = !(window.innerWidth/window.innerHeight < 0.85);
 
@@ -1170,15 +1209,35 @@ function desired(outPos,outLook){
     isoPos(iso.az,iso.el,iso.dist,outPos);
     outLook.set(CENTER.x,0.85,CENTER.z);
   }else{
-    outPos.set(fp.x,1.62,fp.z);
-    var cp=Math.cos(fp.pitch);
-    outLook.set(fp.x+Math.sin(fp.yaw)*cp*3, 1.62+Math.sin(fp.pitch)*3, fp.z+Math.cos(fp.yaw)*cp*3);
+    if(fpView==='third'){
+      // free orbit around the person: any angle, any height, any distance
+      var cy=fp.yaw+CAM.yaw;
+      var cpit=Math.cos(CAM.pitch), spit=Math.sin(CAM.pitch);
+      var cdist=Math.max(0.85,Math.min(30,CAM.dist));
+      outPos.set(fp.x-Math.sin(cy)*cpit*cdist, fp.y+1.34+spit*cdist, fp.z-Math.cos(cy)*cpit*cdist);
+      if(outPos.y < fp.y+0.32) outPos.y = fp.y+0.32;      // never sinks under the floor
+      outLook.set(fp.x, fp.y+1.14, fp.z);
+    }else{
+      outPos.set(fp.x,fp.y+1.62,fp.z);
+      var cp=Math.cos(fp.pitch);
+      outLook.set(fp.x+Math.sin(fp.yaw)*cp*3, fp.y+1.62+Math.sin(fp.pitch)*3, fp.z+Math.cos(fp.yaw)*cp*3);
+    }
   }
 }
 
 // ---------- collision ----------
 var PLAYER_R=0.26;
-function blocked(x,z){
+function onRoofNow(x,z){ return fp.y>2.5 && !(x<=3.16 && z<=3.01); }
+function blocked(x,z,cam){
+  if(cam && fp.y>2.5) return false;      // above roof level there is nothing to hit
+  if(!cam && onRoofNow(x,z)){
+    // on the roof only the outer edge of the slabs stops you, not the walls underneath
+    for(var r=0;r<ROOFRECTS.length;r++){
+      var rr=ROOFRECTS[r];
+      if(x>rr[0]-0.10 && x<rr[2]+0.10 && z>rr[1]-0.10 && z<rr[3]+0.10) return false;
+    }
+    return true;
+  }
   for(var i=0;i<collid.length;i++){
     var c=collid[i];
     if(x>c[0]-PLAYER_R && x<c[2]+PLAYER_R && z>c[1]-PLAYER_R && z<c[3]+PLAYER_R) return true;
@@ -1222,6 +1281,11 @@ canvas.addEventListener('pointermove',function(e){
   if(ks.length>=2){
     var d=pinchDist();
     if(pinch>0 && mode==='iso'){ iso.dist=Math.max(7,Math.min(36,iso.dist*(pinch/Math.max(1,d)))); }
+    else if(pinch>0 && mode==='fp' && fpView==='third'){
+      CAM.resetting=false;
+      CAM.dist=Math.max(0.85,Math.min(30,CAM.dist*(pinch/Math.max(1,d))));
+      syncView();
+    }
     pinch=d; return;
   }
   if(EDIT.drag){ editMove(e); return; }
@@ -1230,6 +1294,11 @@ canvas.addEventListener('pointermove',function(e){
   if(mode==='iso'){
     iso.az -= dx*0.0062;
     iso.el = Math.max(0.16, Math.min(1.44, iso.el + dy*0.005));
+  }else if(mode==='fp' && fpView==='third'){
+    CAM.resetting=false;
+    CAM.yaw -= dx*0.0058;
+    CAM.pitch = Math.max(-1.35, Math.min(1.48, CAM.pitch - dy*0.0058));
+    syncView();
   }else{
     fp.yaw -= dx*0.0042;
     fp.pitch = Math.max(-0.95, Math.min(0.85, fp.pitch - dy*0.0038));
@@ -1245,6 +1314,11 @@ canvas.addEventListener('pointerup',endPointer);
 canvas.addEventListener('pointercancel',endPointer);
 canvas.addEventListener('wheel',function(e){
   e.preventDefault();
+  if(mode==='fp' && fpView==='third'){
+    CAM.resetting=false;
+    CAM.dist=Math.max(0.85,Math.min(30,CAM.dist*(1+e.deltaY*0.0012)));
+    syncView(); hideHint(); return;
+  }
   if(mode!=='iso') return;
   iso.dist=Math.max(7,Math.min(36, iso.dist*(1+e.deltaY*0.0012)));
   hideHint();
@@ -1281,13 +1355,32 @@ function setMode(m){
     if(!r){ fp.x=7.1; fp.z=2.05; fp.yaw=0.35; }
   }
   mode=m;
+  if(m==='fp' && hint){ hint.textContent='اسحب للدوران حوالين الشخص · زوّم بإصبعين'; hint.classList.remove('hide'); setTimeout(hideHint,7000); }
   document.body.classList.toggle('fp', m==='fp');
   btnIso.classList.toggle('active', m==='iso');
   btnFp.classList.toggle('active', m==='fp');
+  if(typeof syncView==='function') syncView();
   hideHint();
 }
 btnIso.addEventListener('click',function(){ setMode('iso'); });
 btnFp.addEventListener('click',function(){ setMode('fp'); });
+var btnView=document.getElementById('btnView');
+function camBehind(){ if(!CAM) return true; return Math.abs(CAM.yaw)<0.12 && Math.abs(CAM.pitch+0.08)<0.35 && Math.abs(CAM.dist-3.15)<0.8; }
+function syncView(){
+  btnView.style.display = (mode==='fp') ? '' : 'none';
+  if(fpView==='first') btnView.textContent='من ورا';
+  else if(!camBehind()) btnView.textContent='رجّع ورا';
+  else btnView.textContent='من عينه';
+  btnView.classList.toggle('active', fpView==='third');
+}
+btnView.addEventListener('click',function(){
+  if(fpView==='first'){ setView('third'); CAM.yaw=0; CAM.pitch=-0.08; CAM.dist=3.15; CAM.resetting=false; first=true; }
+  else if(!camBehind()){ CAM.resetting=true; }
+  else { setView('first'); }
+  syncView();
+});
+function setView(v){ fpView=v; CAM.resetting=false; first=true; syncView(); }
+syncView();
 function toggleLabels(){
   labelsOn=!labelsOn;
   btnLabels.setAttribute('aria-pressed', labelsOn?'true':'false');
@@ -1341,10 +1434,168 @@ function tourAt(t,outPos,outLook){
   return cap;
 }
 
+// ---------- see-through: fade whatever stands between the camera and the person ----------
+function segHitsRect(x1,z1,x2,z2,r){
+  var dx=x2-x1, dz=z2-z1, t0=0, t1=1, ta, tb, tt;
+  if(Math.abs(dx)<1e-9){ if(x1<r[0]||x1>r[2]) return false; }
+  else { ta=(r[0]-x1)/dx; tb=(r[2]-x1)/dx; if(ta>tb){ tt=ta; ta=tb; tb=tt; } if(ta>t0) t0=ta; if(tb<t1) t1=tb; if(t0>t1) return false; }
+  if(Math.abs(dz)<1e-9){ if(z1<r[1]||z1>r[3]) return false; }
+  else { ta=(r[1]-z1)/dz; tb=(r[3]-z1)/dz; if(ta>tb){ tt=ta; ta=tb; tb=tt; } if(ta>t0) t0=ta; if(tb<t1) t1=tb; if(t0>t1) return false; }
+  return true;
+}
+function setWallOp(m,op){
+  if(m.userData.op===op) return;
+  m.userData.op=op;
+  m.material.transparent = op<1;
+  m.material.opacity = op;
+  m.material.depthWrite = op>=1;
+}
+function updateSeeThrough(){
+  var on = (mode==='fp' && fpView==='third');
+  var cx=camera.position.x, cy=camera.position.y, cz=camera.position.z;
+  var highAbove = cy > fp.y + 2.75;          // camera up over the roof: open the ceiling
+  for(var i=0;i<WALLMESHES.length;i++){
+    var m=WALLMESHES[i], r=m.userData.wr, op=1;
+    if(on && Math.min(cy, fp.y+1.2) < 2.82){
+      if(segHitsRect(cx,cz,fp.x,fp.z,r) || (cx>r[0]&&cx<r[2]&&cz>r[1]&&cz<r[3])) op=0.16;
+    }
+    setWallOp(m,op);
+  }
+  var cOp = (on && highAbove && fp.y<2.4) ? 0.14 : 1;
+  if(CEIL_MAT.userData.op!==cOp){
+    CEIL_MAT.userData.op=cOp;
+    CEIL_MAT.transparent = cOp<1;
+    CEIL_MAT.opacity = cOp;
+    CEIL_MAT.depthWrite = cOp>=1;
+  }
+}
+
 // ---------- loop ----------
 var clock=new THREE.Clock();
 var tmpP=new THREE.Vector3(), tmpL=new THREE.Vector3(), proj=new THREE.Vector3();
 var tourTime=0, manual=false, started=false;
+
+// ---------- the walking person (seen in third person) ----------
+var fpView='third';                 // 'third' = camera behind the person, 'first' = through their eyes
+var CAM={yaw:0, pitch:-0.08, dist:3.15, resetting:false};
+var AVATAR=(function(){
+  var g=new THREE.Group(); g.rotation.order='YXZ';
+  var skin=std(0xd9a887,0.82), shirt=std(0x8fa6b8,0.9), shirt2=std(0x8095a6,0.9),
+      pants=std(0x4b5561,0.92), shoe=std(0x2f2f33,0.85), hair=std(0x33291f,0.92), eye=std(0x2a2521,0.55);
+  var AVMATS=[skin,shirt,shirt2,pants,shoe,hair,eye];
+  for(var mi=0;mi<AVMATS.length;mi++){ AVMATS[mi].transparent=false; AVMATS[mi].opacity=1; }
+  function box(parent,w,h,d,mat,x,y,z){
+    var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+    m.position.set(x,y,z); m.castShadow=true; m.receiveShadow=true; parent.add(m); return m;
+  }
+  function cy(parent,r1,r2,h,mat,x,y,z){
+    var m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,12),mat);
+    m.position.set(x,y,z); m.castShadow=true; m.receiveShadow=true; parent.add(m); return m;
+  }
+  // --- torso ---
+  box(g,0.352,0.40,0.205,shirt,0,1.16,0);          // chest (square low-poly shoulders)
+  box(g,0.305,0.19,0.19,shirt2,0,0.945,0);         // shirt hem
+  box(g,0.32,0.16,0.20,pants,0,0.815,0);           // hips
+  cy(g,0.052,0.058,0.12,skin,0,1.385,0);           // neck
+  // --- head ---
+  var headG=new THREE.Group(); headG.position.set(0,1.545,0); g.add(headG);
+  var head=new THREE.Mesh(new THREE.SphereGeometry(0.097,20,16),skin);
+  head.scale.set(1.0,1.13,0.95); head.castShadow=true; headG.add(head);
+  var cap=new THREE.Mesh(new THREE.SphereGeometry(0.1005,20,14,0,Math.PI*2,0,Math.PI*0.42),hair);
+  cap.scale.set(1.0,1.10,0.98); cap.position.y=0.004; cap.castShadow=true; headG.add(cap);
+  var fringe=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.035,0.055),hair);
+  fringe.position.set(0,0.062,0.062); fringe.castShadow=true; headG.add(fringe);
+  var earL=new THREE.Mesh(new THREE.SphereGeometry(0.021,10,8),skin);
+  earL.position.set(-0.094,0.0,0.004); headG.add(earL);
+  var earR=earL.clone(); earR.position.x=0.094; headG.add(earR);
+  var eyeL=new THREE.Mesh(new THREE.SphereGeometry(0.0102,10,8),eye);
+  eyeL.position.set(-0.033,0.010,0.087); headG.add(eyeL);
+  var eyeR=eyeL.clone(); eyeR.position.x=0.033; headG.add(eyeR);
+  // --- arms: shoulder -> elbow -> hand ---
+  function makeArm(side){
+    var sh=new THREE.Group(); sh.position.set(0.196*side,1.335,0); g.add(sh);
+    cy(sh,0.048,0.043,0.29,shirt,0,-0.145,0);
+    var el=new THREE.Group(); el.position.set(0,-0.29,0); sh.add(el);
+    cy(el,0.042,0.038,0.255,skin,0,-0.128,0);
+    box(el,0.072,0.095,0.055,skin,0,-0.30,0);
+    sh.rotation.z=-0.075*side;
+    return {sh:sh, el:el};
+  }
+  var aL=makeArm(-1), aR=makeArm(1);
+  // --- legs: hip -> knee -> foot ---
+  function makeLeg(side){
+    var hp=new THREE.Group(); hp.position.set(0.093*side,0.865,0); g.add(hp);
+    cy(hp,0.075,0.063,0.42,pants,0,-0.21,0);
+    var kn=new THREE.Group(); kn.position.set(0,-0.42,0); hp.add(kn);
+    cy(kn,0.058,0.048,0.395,pants,0,-0.198,0);
+    box(kn,0.095,0.075,0.235,shoe,0,-0.415,0.045);
+    return {hp:hp, kn:kn};
+  }
+  var lL=makeLeg(-1), lR=makeLeg(1);
+  g.visible=false;
+  house.add(g);
+  return {g:g, armL:aL.sh, armR:aR.sh, elbL:aL.el, elbR:aR.el,
+          legL:lL.hp, legR:lR.hp, kneeL:lL.kn, kneeR:lR.kn,
+          phase:0, amp:0, yaw:fp.yaw, turnTo:fp.yaw, mats:AVMATS, op:1};
+})();
+function updateAvatar(dt,moving){
+  var A=AVATAR;
+  A.g.visible = ((mode==='fp' && fpView==='third') || mode==='free');
+  if(!A.g.visible){ A.amp=0; return; }
+  // smooth turn towards the wanted heading (360 deg)
+  var d=A.turnTo-A.yaw;
+  while(d>Math.PI) d-=Math.PI*2;
+  while(d<-Math.PI) d+=Math.PI*2;
+  if(Math.abs(d)>0.002) A.yaw += d*Math.min(1,dt*9);
+  A.g.rotation.y=A.yaw;
+  A.amp += ((moving?1:0)-A.amp)*Math.min(1,dt*9);
+  if(moving) A.phase+=dt*7.2;
+  var sw=Math.sin(A.phase)*A.amp;
+  A.legL.rotation.x =  sw*0.55;
+  A.legR.rotation.x = -sw*0.55;
+  A.kneeL.rotation.x = Math.max(0,-Math.sin(A.phase))*0.85*A.amp;
+  A.kneeR.rotation.x = Math.max(0, Math.sin(A.phase))*0.85*A.amp;
+  A.armL.rotation.x = -sw*0.50;
+  A.armR.rotation.x =  sw*0.50;
+  A.elbL.rotation.x = -0.10-0.28*A.amp*(0.6+0.4*Math.max(0, sw));
+  A.elbR.rotation.x = -0.10-0.28*A.amp*(0.6+0.4*Math.max(0,-sw));
+  A.g.rotation.x = 0.045*A.amp;                       // slight forward lean while walking
+  A.g.position.set(fp.x, fp.y + Math.abs(Math.sin(A.phase))*0.022*A.amp, fp.z);
+}
+
+// fade the person only when the camera gets really close (inside his head)
+function setAvatarFade(op){
+  var A=AVATAR; if(!A||!A.mats) return;
+  if(Math.abs((A.op||1)-op)<0.008) return;
+  A.op=op;
+  for(var i=0;i<A.mats.length;i++){
+    var m=A.mats[i];
+    m.transparent = op<0.995;
+    m.opacity = op;
+    m.depthWrite = op>=0.995;
+  }
+}
+
+// height of the walkable surface under a point (stairs + roof)
+function floorYAt(x,z){
+  if(x>=0.10 && x<=3.16 && z>=0.10 && z<=3.01){
+    if(z>1.605){                                  // upper flight: climbs from the landing (1.40) east to 2.80
+      if(x<1.20) return 1.40;
+      if(x>=2.845) return 2.80;                   // top landing
+      var k2=Math.max(0,Math.min(7,Math.floor((x-1.20)/0.235)));
+      return Math.min(2.80,1.40+(k2+1)*0.175);
+    }
+    if(z<1.505){                                  // lower flight: climbs from the ground east to the landing
+      if(x<1.20) return 1.40;
+      if(x>=3.08) return 0;
+      var k=Math.max(0,Math.min(7,Math.floor((3.08-x)/0.235)));
+      return Math.min(1.40,(k+1)*0.175);
+    }
+    return 1.40;                                  // the open well between the flights
+  }
+  if(fp.y>2.5) return 2.795;                      // roof level
+  return 0;
+}
 
 function updateFP(dt){
   var f=0,s=0;
@@ -1354,17 +1605,26 @@ function updateFP(dt){
   if(keys['arrowright']||keys['d']||padMove.r) s+=1;
   if(f||s){
     var len=Math.hypot(f,s); f/=len; s/=len;
-    var fx=Math.sin(fp.yaw), fz=Math.cos(fp.yaw);
+    var cyaw=fp.yaw+CAM.yaw;                   // forward = the way you are looking
+    var fx=Math.sin(cyaw), fz=Math.cos(cyaw);
     var rx=-fz, rz=fx;
-    var sp=2.35*dt;
+    var sp=2.55*dt;
     var dx=(fx*f+rx*s)*sp, dz=(fz*f+rz*s)*sp;
+    moveVec.x=fx*f+rx*s; moveVec.z=fz*f+rz*s;
+    if(f>0.001) AVATAR.turnTo=cyaw;            // walking forward: face where you walk
+    else if(f<-0.001) AVATAR.turnTo=cyaw+Math.PI;  // walking back: turn around
+    // sideways only: keep facing forward and side-step
     if(!blocked(fp.x+dx,fp.z)) fp.x+=dx;
     if(!blocked(fp.x,fp.z+dz)) fp.z+=dz;
     fp.x=Math.max(-0.1,Math.min(X.e+0.1,fp.x));
     fp.z=Math.max(-0.1,Math.min(Z.s+0.1,fp.z));
     var rr=roomAt(fp.x,fp.z);
-    if(rr) roomtag.textContent=rr.name+' · '+rr.area+' م²';
+    if(rr) roomtag.textContent = rr.noLabel ? '' : (rr.name+' · '+rr.area+' م²');
   }
+  if(!f && !s){ moveVec.x=0; moveVec.z=0; }
+  var gy=floorYAt(fp.x,fp.z);
+  fp.y += (gy-fp.y)*Math.min(1,dt*12);
+  fpMoving = !!(f||s);
 }
 
 function updateLabels(show){
@@ -1396,6 +1656,16 @@ function frame(){
     vtitle.style.opacity = tourTime<4.0 ? '1' : (tourTime<5.2 ? String(Math.max(0,(5.2-tourTime)/1.2)) : '0');
   }else{
     if(mode==='fp') updateFP(dt);
+    if(mode==='fp' && CAM.resetting){
+      var kr=Math.min(1,dt*9);
+      CAM.yaw += (0-CAM.yaw)*kr;
+      CAM.pitch += (-0.08-CAM.pitch)*kr;
+      CAM.dist += (3.15-CAM.dist)*kr;
+      if(Math.abs(CAM.yaw)<0.012 && Math.abs(CAM.pitch+0.08)<0.012 && Math.abs(CAM.dist-3.15)<0.06){
+        CAM.yaw=0; CAM.pitch=-0.08; CAM.dist=3.15; CAM.resetting=false; syncView();
+      }
+    }
+    updateAvatar(dt, fpMoving);
     ceilings.visible = (mode!=='iso');
     if(mode==='free'&&freeCam){ tmpP.set(freeCam[0],freeCam[1],freeCam[2]); tmpL.set(freeCam[3],freeCam[4],freeCam[5]); }
     else desired(tmpP,tmpL);
@@ -1403,6 +1673,14 @@ function frame(){
     var k=1-Math.exp(-dt*(mode==='fp'?18:7.5));
     camPos.lerp(tmpP,k); camLook.lerp(tmpL,k);
     camera.position.copy(camPos); camera.lookAt(camLook);
+    updateSeeThrough();
+    if(mode==='fp' && fpView==='third'){
+      var hdx=camera.position.x-fp.x, hdy=camera.position.y-(fp.y+1.52), hdz=camera.position.z-fp.z;
+      var hd=Math.sqrt(hdx*hdx+hdy*hdy+hdz*hdz);
+      setAvatarFade(Math.max(0.2,Math.min(1,(hd-0.55)/0.45)));
+    }else{
+      setAvatarFade(1);
+    }
     updateLabels(labelsOn && mode==='iso');
   }
   renderer.render(scene,camera);
@@ -1774,9 +2052,14 @@ window.__api={
   },
   play:function(){ manual=false; },
   fov:function(v){ camera.fov=v; camera.updateProjectionMatrix(); },
+  cam:function(){ return [+camera.position.x.toFixed(3),+camera.position.y.toFixed(3),+camera.position.z.toFixed(3)]; },
+  view:function(v){ if(v===undefined) return fpView; setView(v); return fpView; },
+  face:function(v){ if(v!==undefined){ AVATAR.yaw=v; AVATAR.turnTo=v; } return AVATAR.yaw; },
+  avatarPos:function(){ return [+AVATAR.g.position.x.toFixed(3),+AVATAR.g.position.y.toFixed(3),+AVATAR.g.position.z.toFixed(3)]; },
+  orbit:function(v){ CAM.orbit=v; return CAM.orbit; },
   setFree:function(x,y,z,tx,ty,tz){ mode='free'; freeCam=[x,y,z,tx,ty,tz]; first=true; },
   setIso:function(az,el,dist){ mode='iso'; iso.az=az; iso.el=el; iso.dist=dist; first=true; },
-  setFP:function(x,z,yaw,pitch){ mode='fp'; fp.x=x; fp.z=z; fp.yaw=yaw; fp.pitch=pitch; first=true; },
+  setFP:function(x,z,yaw,pitch,y0){ mode='fp'; if(y0!==undefined) fp.y=y0; fp.x=x; fp.z=z; fp.y=floorYAt(x,z); fp.yaw=yaw; fp.pitch=pitch; first=true; },
   labels:function(v){ labelsOn=!!v; },
   grab:function(){ return grabFrame(); },
   editOn:function(v){ if(v===undefined) return EDIT.on; if(v!==EDIT.on) toggleEdit(); return EDIT.on; },
